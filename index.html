@@ -67,6 +67,10 @@ footer{color:var(--mut);text-align:center;padding:8px 16px 28px;font-size:14px}
 <button class="sec" data-copy="descricao">Copiar descrição</button>
 <button class="sec" data-copy="titulos">Copiar títulos</button>
 <button class="sec" id="prompt">Copiar prompt para IA</button>
+<button class="sec" id="baixar">Descarregar anúncio (.md)</button>
+<button class="sec" id="exportar">Exportar dados (JSON)</button>
+<button class="sec" id="importarBtn">Importar dados</button>
+<input type="file" id="importar" accept="application/json" hidden>
 </div>
 <p class="hint">O prompt serve para colares numa IA junto com a foto, para ela melhorar o texto com o que vê. Revê preços e detalhes antes de publicar — só o que for verdade.</p>
 </section>
@@ -103,6 +107,11 @@ $("gerar").onclick=gerar;
 $("exemplo").onclick=()=>{$("nome").value="Bicicleta de montanha aro 29";$("estado").value="Usado, bom estado";$("preco").value="180";$("detalhes").value="Travões hidráulicos\nPneus novos\nRevisão feita este mês";$("local").value="Castelo Branco, entrega em mão";gerar();};
 document.querySelectorAll("[data-copy]").forEach(b=>{b.dataset.t=b.textContent;b.onclick=async()=>{try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);b.textContent="Copiado ✓";setTimeout(()=>b.textContent=b.dataset.t,2000);}catch(e){$("erro").textContent="Não consegui copiar automaticamente. Seleciona o texto e copia manualmente.";}};});
 const bp=$("prompt");bp.dataset.t=bp.textContent;bp.onclick=async()=>{try{await navigator.clipboard.writeText(window._prompt||"");bp.textContent="Copiado ✓";setTimeout(()=>bp.textContent=bp.dataset.t,2000);}catch(e){$("erro").textContent="Não consegui copiar automaticamente.";}};
+function baixar(nome,texto,tipo){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([texto],{type:tipo}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+$("baixar").onclick=()=>baixar("anuncio.md","# Títulos\n"+$("titulos").textContent+"\n\n# Descrição\n"+$("descricao").textContent+"\n\n# Palavras-chave\n"+$("chaves").textContent,"text/markdown");
+$("exportar").onclick=()=>baixar("anuncio-dados.json",JSON.stringify({nome:$("nome").value,estado:$("estado").value,preco:$("preco").value,detalhes:$("detalhes").value,local:$("local").value,canal:$("canal").value},null,2),"application/json");
+$("importarBtn").onclick=()=>$("importar").click();
+$("importar").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());["nome","estado","preco","detalhes","local","canal"].forEach(k=>{if(d[k]!=null)$(k).value=d[k];});gerar();}catch(_){$("erro").textContent="Ficheiro inválido. Importa um JSON exportado por esta ferramenta.";}};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 </script>
 </body>
