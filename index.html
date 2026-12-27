@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anúncio Pronto — Mannotec</title>
+<meta name="description" content="Foto e dados do produto viram título, descrição e palavras-chave prontos a publicar.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5c2e0b">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#faf6f2;--card:#fff;--ink:#241a12;--mut:#7a6a5c;--acc:#c25e10;--acc2:#5c2e0b;--line:#eadfd2}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;padding:22px 16px}
+header h1{margin:0;font-size:26px}header p{margin:6px 0 0;opacity:.94;max-width:640px}
+main{max-width:880px;margin:0 auto;padding:16px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+label{font-weight:650;display:block;margin:12px 0 6px}label:first-child{margin-top:0}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;background:#fff}
+textarea{min-height:90px;resize:vertical}
+.hint{color:var(--mut);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:13px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--acc);color:#fff}
+button.sec{background:#f3e8dc;color:var(--acc2)}
+#foto{max-width:100%;max-height:320px;border-radius:12px;display:none;margin-top:10px}
+pre{white-space:pre-wrap;background:#fbf4ec;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
+.err{color:#a11;font-weight:650}
+footer{color:var(--mut);text-align:center;padding:8px 16px 28px;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<h1>Anúncio Pronto</h1>
+<p>Foto e dados do produto viram título, descrição e palavras-chave prontos a colar no marketplace. Tudo corre no teu aparelho; a foto não sai daqui.</p>
+</header>
+<main>
+<section class="card">
+<label for="ficheiro">1. Foto do produto</label>
+<input type="file" id="ficheiro" accept="image/*">
+<img id="foto" alt="Foto do produto">
+<label for="nome">2. O que é o produto?</label>
+<input id="nome" placeholder="Ex.: Bicicleta de montanha aro 29">
+<label for="estado">Estado</label>
+<select id="estado"><option>Novo</option><option>Como novo</option><option>Usado, bom estado</option><option>Usado, com marcas de uso</option></select>
+<label for="preco">Preço (€)</label>
+<input id="preco" inputmode="decimal" placeholder="Ex.: 180">
+<label for="detalhes">Detalhes verdadeiros (um por linha)</label>
+<textarea id="detalhes" placeholder="Ex.:&#10;Travões hidráulicos&#10;Pneus novos&#10;Revisão feita este mês"></textarea>
+<label for="local">Local / entrega</label>
+<input id="local" placeholder="Ex.: Castelo Branco, entrega em mão">
+<label for="canal">Onde vais publicar?</label>
+<select id="canal"><option>OLX</option><option>Facebook Marketplace</option><option>Instagram</option><option>Loja on-line própria</option></select>
+</section>
+<div class="row">
+<button id="gerar">Gerar anúncio</button>
+<button class="sec" id="exemplo">Ver com exemplo</button>
+</div>
+<p class="err" id="erro" role="alert"></p>
+<section class="card" id="resultado" hidden>
+<h2>Títulos (escolhe um)</h2>
+<pre id="titulos"></pre>
+<h2>Descrição pronta</h2>
+<pre id="descricao"></pre>
+<h2>Palavras-chave</h2>
+<pre id="chaves"></pre>
+<div class="row">
+<button class="sec" data-copy="descricao">Copiar descrição</button>
+<button class="sec" data-copy="titulos">Copiar títulos</button>
+<button class="sec" id="prompt">Copiar prompt para IA</button>
+</div>
+<p class="hint">O prompt serve para colares numa IA junto com a foto, para ela melhorar o texto com o que vê. Revê preços e detalhes antes de publicar — só o que for verdade.</p>
+</section>
+</main>
+<footer>Um produto <a href="https://github.com/mannotec">Mannotec</a> · Contacto: nascimentodeoliveirawellison@gmail.com</footer>
+<script>
+const $=id=>document.getElementById(id);
+$("ficheiro").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=$("foto");img.src=URL.createObjectURL(f);img.style.display="block";};
+function gerar(){
+  const nome=$("nome").value.trim(),estado=$("estado").value,preco=$("preco").value.trim(),
+        det=$("detalhes").value.split(/\n+/).map(s=>s.trim()).filter(Boolean),
+        local=$("local").value.trim(),canal=$("canal").value;
+  if(nome.length<3){$("erro").textContent="Diz o que é o produto para gerar o anúncio.";return;}
+  $("erro").textContent="";
+  const precoTxt=preco?(" — "+preco.replace(".",",")+" €"):"";
+  $("titulos").textContent=[
+    nome+" ("+estado.toLowerCase()+")"+precoTxt,
+    nome+" em "+estado.toLowerCase()+(local?" · "+local:""),
+    "Vende-se: "+nome+(det[0]?" · "+det[0]:"")
+  ].map((t,i)=>(i+1)+". "+t).join("\n");
+  $("descricao").textContent=
+    nome+" em estado: "+estado.toLowerCase()+".\n\n"+
+    (det.length?"Detalhes:\n"+det.map(d=>"• "+d).join("\n")+"\n\n":"")+
+    (preco?"Preço: "+preco.replace(".",",")+" €\n":"")+
+    (local?"Local/entrega: "+local+"\n":"")+
+    "\nInteressado? Manda mensagem. Respondo o mais rápido que conseguir.";
+  const base=nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/\s+/).filter(w=>w.length>2);
+  const tags=[...new Set([...base,...det.join(" ").toLowerCase().split(/\s+/).filter(w=>w.length>3)])].slice(0,15);
+  $("chaves").textContent=tags.join(", ")+"\n"+tags.map(t=>"#"+t.replace(/[^a-z0-9]/g,"")).join(" ");
+  window._prompt="Melhora este anúncio para "+canal+" usando a foto que anexo e SOMENTE estes dados verdadeiros. Não inventes características, medidas nem acessórios. Devolve 3 títulos curtos e uma descrição clara em português.\n\nProduto: "+nome+"\nEstado: "+estado+"\nPreço: "+(preco||"a combinar")+"\nDetalhes: "+det.join("; ")+"\nLocal/entrega: "+local;
+  $("resultado").hidden=false;$("resultado").scrollIntoView({behavior:"smooth"});
+}
+$("gerar").onclick=gerar;
+$("exemplo").onclick=()=>{$("nome").value="Bicicleta de montanha aro 29";$("estado").value="Usado, bom estado";$("preco").value="180";$("detalhes").value="Travões hidráulicos\nPneus novos\nRevisão feita este mês";$("local").value="Castelo Branco, entrega em mão";gerar();};
+document.querySelectorAll("[data-copy]").forEach(b=>{b.dataset.t=b.textContent;b.onclick=async()=>{try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);b.textContent="Copiado ✓";setTimeout(()=>b.textContent=b.dataset.t,2000);}catch(e){$("erro").textContent="Não consegui copiar automaticamente. Seleciona o texto e copia manualmente.";}};});
+const bp=$("prompt");bp.dataset.t=bp.textContent;bp.onclick=async()=>{try{await navigator.clipboard.writeText(window._prompt||"");bp.textContent="Copiado ✓";setTimeout(()=>bp.textContent=bp.dataset.t,2000);}catch(e){$("erro").textContent="Não consegui copiar automaticamente.";}};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
